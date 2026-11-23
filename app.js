@@ -94,7 +94,7 @@
       if (shouldFetch) {
         (async function fetchParallel() {
           let allData = [];
-          const chunkSize = 10000;
+          const chunkSize = 1000;
           const maxConcurrent = 3; 
           const posturl = 'https://map3.dhani-wijaya-nokia.workers.dev/';
 

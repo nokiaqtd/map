@@ -81,20 +81,28 @@
 
     (function(){
       const KEY = 'lastDataFetch_v1';
+      const LOCK_KEY = 'fetchInProgress_v1';
       const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+      const LOCK_TTL_MS = 2 * 60 * 1000;
       const now = Date.now();
       const prevTs = parseInt(localStorage.getItem(KEY), 10) || 0;
-      const shouldFetch = !prevTs || (now - prevTs) > TWELVE_HOURS_MS;
+      const lockTs = parseInt(localStorage.getItem(LOCK_KEY), 10) || 0;
+      const isLocked = lockTs && (now - lockTs) < LOCK_TTL_MS;
+      const shouldFetch = (!prevTs || (now - prevTs) > TWELVE_HOURS_MS) && !isLocked;
       const badge = document.getElementById('perfBadge');
 
       function saveNow() {
-        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { /* ignore */ }
+        try {
+          localStorage.setItem(KEY, String(Date.now()));
+          localStorage.removeItem(LOCK_KEY);
+        } catch (e) { /* ignore */ }
       }
 
       if (shouldFetch) {
+        try { localStorage.setItem(LOCK_KEY, String(now)); } catch (e) {}
         (async function fetchParallel() {
           let allData = [];
-          const chunkSize = 1000;
+          const chunkSize = 10000;
           const maxConcurrent = 3; 
           const posturl = 'https://map3.dhani-wijaya-nokia.workers.dev/';
 
@@ -158,6 +166,7 @@
             saveNow();
 
           } catch (err) {
+            try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
             console.error('fetch failure:', err);
             if (badge) {
               badge.style.background = 'rgba(150,0,0,0.8)';

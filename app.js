@@ -82,13 +82,13 @@
     (function(){
       const KEY = 'lastDataFetch_v1';
       const LOCK_KEY = 'fetchInProgress_v1';
-      const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
       const LOCK_TTL_MS = 2 * 60 * 1000;
       const now = Date.now();
       const prevTs = parseInt(localStorage.getItem(KEY), 10) || 0;
       const lockTs = parseInt(localStorage.getItem(LOCK_KEY), 10) || 0;
       const isLocked = lockTs && (now - lockTs) < LOCK_TTL_MS;
-      const shouldFetch = (!prevTs || (now - prevTs) > TWELVE_HOURS_MS) && !isLocked;
+      const shouldFetch = (!prevTs || (now - prevTs) > THIRTY_DAYS_MS) && !isLocked;
       const badge = document.getElementById('perfBadge');
 
       function saveNow() {
